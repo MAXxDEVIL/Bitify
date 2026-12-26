@@ -17,12 +17,15 @@ another test build. Uninstalling an existing build deletes its saved session.
 
 ## Desktop setup
 
-1. In your Spotify developer app, register `http://127.0.0.1:8000/callback`.
-   Bitify uses [PKCE with a dynamic loopback port](https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri).
-2. Set `BITIFY_CLIENT_ID` to the app's **public client ID** in each shell.
-   Never enter a client secret. Use `export BITIFY_CLIENT_ID='your-id'` on
-   macOS/Linux or `$env:BITIFY_CLIENT_ID = 'your-id'` in PowerShell.
-3. With Go 1.26.0 or newer, run these commands from the project root:
+Run `bitify login` after installation. Windows, macOS and Linux use Bitify's
+public Spotify client ID by default.
+
+For a different Spotify app, set `export BITIFY_CLIENT_ID='your-id'` on
+macOS/Linux or `$env:BITIFY_CLIENT_ID = 'your-id'` in PowerShell. Never
+enter a client secret. The app owner must register `http://127.0.0.1:8000/callback`.
+Bitify uses [PKCE with a dynamic loopback port](https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri).
+
+To run from source with Go 1.26.0 or newer:
 
 ```sh
 go run ./cmd/bitify login

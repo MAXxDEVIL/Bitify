@@ -27,6 +27,8 @@ func Login(ctx context.Context, c *oauth2.Config, open func(string) error) (*oau
 	if err != nil {
 		return nil, errors.New("cannot open local callback listener")
 	}
+	// Browser launch can fail before Serve registers the listener with the server.
+	defer listener.Close()
 	host := listener.Addr().String()
 	c.RedirectURL = "http://" + host + "/callback"
 	state, verifier := rand.Text(), oauth2.GenerateVerifier()

@@ -16,7 +16,8 @@ import (
 	"bitify/internal/store"
 )
 
-const usage = "Usage: bitify login|status|refresh|logout\nSet BITIFY_CLIENT_ID to your public Spotify client ID."
+const desktopClientID = "8e87cb45b1b548299e4b5098d79df17c"
+const usage = "Usage: bitify login|status|refresh|logout\nOptional: set BITIFY_CLIENT_ID to override Bitify's public desktop client ID."
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -42,6 +43,9 @@ func run(ctx context.Context, args []string) error {
 		return errors.New(usage)
 	}
 	id := os.Getenv("BITIFY_CLIENT_ID")
+	if id == "" {
+		id = desktopClientID
+	}
 	if !regexp.MustCompile(`^[a-zA-Z0-9_-]{1,128}$`).MatchString(id) {
 		return errors.New("set BITIFY_CLIENT_ID to your public Spotify client ID")
 	}
