@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -58,6 +59,8 @@ func TestLoginAndRefresh(t *testing.T) {
 		for _, bad := range []string{"wrong", state + "&state=other", state + "&error=denied"} {
 			callback(t, redirect+"?code=sample&state="+bad, 400)
 		}
+		callback(t, redirect+"/other?code=sample&state="+state, 400)
+		callback(t, redirect+"?code=sample&code=duplicate&state="+state, 400)
 		callback(t, redirect+"?code=sample&state="+state, 200)
 		callback(t, redirect+"?code=sample&state="+state, 410)
 		return nil
@@ -68,6 +71,61 @@ func TestLoginAndRefresh(t *testing.T) {
 	next, err := Refresh(ctx, c, token)
 	if err != nil || next.AccessToken != "second" || next.RefreshToken != "keep" {
 		t.Fatalf("refresh failed: %v", err)
+	}
+}
+
+func TestListenerCleanup(t *testing.T) {
+	for _, mode := range []string{"timeout", "browser failure"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+			defer cancel()
+			c := Config("demo")
+			_, err := Login(ctx, c, func(string) error {
+				if mode == "browser failure" {
+					return fmt.Errorf("private detail")
+				}
+				return nil
+			})
+			if err == nil || strings.Contains(err.Error(), "private detail") {
+				t.Fatal("login failure ignored or leaked")
+			}
+			if mode == "timeout" && err != context.DeadlineExceeded {
+				t.Fatal("expected timeout")
+			}
+			redirect, err := url.Parse(c.RedirectURL)
+			if err != nil || redirect.Hostname() != "127.0.0.1" || redirect.Port() == "" {
+				t.Fatal("expected loopback callback")
+			}
+			if conn, err := net.DialTimeout("tcp4", redirect.Host, time.Second); err == nil {
+				conn.Close()
+				t.Fatal("callback listener still reachable")
+			}
+		})
+	}
+}
+
+func TestRefreshRotation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.FormValue("refresh_token") {
+		case "old":
+			fmt.Fprint(w, `{"access_token":"first","refresh_token":"rotated","expires_in":3600}`)
+		case "rotated":
+			fmt.Fprint(w, `{"access_token":"second","expires_in":3600}`)
+		default:
+			t.Error("unexpected refresh token")
+		}
+	}))
+	defer server.Close()
+	c := Config("demo")
+	c.Endpoint.TokenURL = server.URL
+	token := &oauth2.Token{RefreshToken: "old"}
+	for _, want := range []string{"first", "second"} {
+		next, err := Refresh(t.Context(), c, token)
+		if err != nil || next.AccessToken != want || next.RefreshToken != "rotated" {
+			t.Fatal("rotated session was not carried forward")
+		}
+		token = next
 	}
 }
 
