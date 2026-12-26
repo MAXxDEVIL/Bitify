@@ -61,4 +61,37 @@ pwsh -NoProfile -NonInteractive -Command '
         if ((Get-FileHash $target).Hash -ne $good) { throw "Damaged install" }
     }
 '
+setup_home="$temp/setup-home"
+mkdir -p "$setup_home"
+HOME="$setup_home" "$dir/bitify-setup-linux-amd64" -NoPath >/dev/null
+cmp "$dir/bitify-linux-amd64" "$setup_home/.local/bin/bitify"
+
+python3 - "$dir/bitify-linux-amd64" "$dir/bitify-setup-linux-amd64" "$temp/tampered-setup" <<'PY'
+import sys
+payload = open(sys.argv[1], 'rb').read()
+data = bytearray(open(sys.argv[2], 'rb').read())
+offset = data.find(payload[:64])
+assert offset >= 0
+data[offset + 10] ^= 1
+open(sys.argv[3], 'wb').write(data)
+PY
+chmod 755 "$temp/tampered-setup"
+bad_home="$temp/tampered-home"
+mkdir -p "$bad_home"
+if HOME="$bad_home" "$temp/tampered-setup" -NoPath >/dev/null 2>&1; then
+    echo "Tampered setup accepted" >&2
+    exit 1
+fi
+if [ -e "$bad_home/.local/bin/bitify" ]; then
+    echo "Tampered setup wrote a binary" >&2
+    exit 1
+fi
+
+if command -v wine >/dev/null; then
+    wine_prefix="$temp/wine-setup"
+    WINEPREFIX="$wine_prefix" WINEDEBUG=-all wine "$dir/BitifySetup-amd64.exe" -NoPath -NoDialog >/dev/null
+    windows_target="$wine_prefix/drive_c/users/${USER:-$(id -un)}/AppData/Local/Programs/Bitify/bitify.exe"
+    cmp "$dir/bitify-windows-amd64.exe" "$windows_target"
+fi
+
 echo "Installer checks passed."

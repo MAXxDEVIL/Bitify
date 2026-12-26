@@ -1,0 +1,2 @@
+Build-time staging directory for embedded Bitify binaries.
+Do not commit files named bitify-* here.

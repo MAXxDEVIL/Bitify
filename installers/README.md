@@ -1,7 +1,7 @@
 # Bitify release packaging
 
 Build from the repository root on Linux with Bash, Go, OpenSSL, GNU coreutils,
-JDK 21, Android SDK 35 and Build Tools 35.0.0. Set `JAVA_HOME` and `ANDROID_HOME`.
+Python 3, JDK 21, Android SDK 35 and Build Tools 35.0.0. Set `JAVA_HOME` and `ANDROID_HOME`.
 The script uses the checked-in Gradle wrapper unless `GRADLE` points to an
 installed Gradle 8.13 executable.
 
@@ -10,13 +10,24 @@ scripts/release.sh --test
 scripts/test-installers.sh build/releases/v0.1.0-test
 ```
 
-Tests require `pwsh`. They run with temporary home and install directories,
-simulate all six OS/CPU combinations, and reject altered files. The Windows
-test skips PATH changes. Run native tests separately before distributing.
+Tests require `pwsh`, `python3` and `wine`. They run with temporary home and
+install directories, simulate all six OS/CPU combinations for the scripted
+installers, check the Linux one-click installer and its tamper rejection, and
+run the Windows one-click installer under Wine. Run native tests separately
+before distributing.
 
-The build creates `build/releases/v<versionName>-test/`. Private test keys
-are discarded after packaging. Keep the test build local. Move an existing
-output directory aside before rebuilding the same version.
+The build creates `build/releases/v<versionName>-test/`. It contains the
+self-contained one-click installers:
+
+- `bitify-setup-{linux,darwin}-{amd64,arm64}`
+- `BitifySetup-{amd64,arm64}.exe`
+- `BitifyInstaller-{amd64,arm64}.app` and `BitifyInstaller-{amd64,arm64}.app.zip`
+
+Each embeds the matching desktop binary and checks its SHA-256 at install time.
+It also keeps `install.sh`, `install.ps1`, the six desktop binaries and
+`bitify-android.apk`. Private test keys are discarded after packaging. Keep
+the test build local. Move an existing output directory aside before rebuilding
+the same version.
 
 ## Owner-signed builds
 
