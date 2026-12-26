@@ -86,7 +86,7 @@ private fun AccountScreen(account: Account, connect: () -> Unit) {
                     Button(onClick = account::refresh) { Text("Refresh session") }
                 }
                 else -> {
-                    Text("Register $REDIRECT in your Spotify developer app. Enter only the public client ID.")
+                    Text("Bitify’s client ID is filled in. Change it only if you use your own Spotify developer app.")
                     OutlinedTextField(
                         value = account.clientId, onValueChange = { account.clientId = it.trim().take(129) },
                         label = { Text("Spotify client ID") }, singleLine = true, modifier = Modifier.fillMaxWidth()

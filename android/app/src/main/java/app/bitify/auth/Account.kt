@@ -20,7 +20,7 @@ class Account(app: Application) : AndroidViewModel(app) {
     private var pending: Attempt? = null
     private var timeout: Job? = null
     private var interrupted = false
-    var clientId by mutableStateOf("")
+    var clientId by mutableStateOf(ANDROID_CLIENT_ID)
     var message by mutableStateOf("Checking local session…")
         private set
     var busy by mutableStateOf(false)

@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OAuthTest {
+    @Test fun androidClientAndCallback() {
+        val attempt = Attempt(ANDROID_CLIENT_ID, 0)
+        assertTrue(attempt.url.contains("client_id=78009b9f1faa407bad8ff4372fa2e168&"))
+        assertTrue(attempt.url.contains("redirect_uri=bitify-login%3A%2F%2Fcallback&"))
+        val request = attempt.redeem("$REDIRECT?state=${attempt.state}&code=test", 1)
+        assertTrue(request.contains("client_id=$ANDROID_CLIENT_ID&"))
+    }
+
     @Test fun pkceAndExchange() {
         val attempt = Attempt("demo", 0)
         assertEquals(43, attempt.verifier.length)

@@ -61,8 +61,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 The debug build targets Android 8.0 and newer. Use a test account on a
 trusted device. Production signing requires the owner's keystore.
 
-1. Register `bitify-login://callback` in the Spotify developer dashboard.
-2. Enter the app's public client ID in Bitify and select **Connect Spotify**.
+1. The Android app owner must register `bitify-login://callback` in the Spotify developer dashboard.
+2. Select **Connect Spotify**. The Android client ID is prefilled. Override it only to use your own Spotify app.
 3. Approve in the browser. Return to Bitify within three minutes. If Android
    terminates the app during login, start again.
 

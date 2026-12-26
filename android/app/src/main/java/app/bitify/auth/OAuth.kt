@@ -9,6 +9,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 
+const val ANDROID_CLIENT_ID = "78009b9f1faa407bad8ff4372fa2e168"
 const val REDIRECT = "bitify-login://callback"
 const val TIMEOUT = 180_000L
 private val random = SecureRandom()
