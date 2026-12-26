@@ -1,7 +1,19 @@
 # Bitify
 
 Bitify provides a Spotify login CLI for Windows, macOS and Linux and a native
-Android app. Installers are planned. See [source analysis](analysis/README.md).
+Android app. See [source analysis](analysis/README.md) and [release packaging](installers/README.md).
+
+## Install from a trusted local build
+
+The generated files in `build/releases/v0.1.0-test/` are for testing only.
+From that directory, run `sh ./install.sh --local .` on Linux or macOS.
+On Windows, run `.\install.ps1 -LocalDirectory $PWD.Path` in PowerShell.
+Use `bitify --help` after installation. Windows may require reopening the
+terminal. The source templates in `installers/` cannot install binaries.
+
+Android users can sideload `bitify-android.apk` on a test device. Each test
+package has a disposable signing identity. It cannot update the debug APK or
+another test build. Uninstalling an existing build deletes its saved session.
 
 ## Desktop setup
 
@@ -44,7 +56,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 The debug build targets Android 8.0 and newer. Use a test account on a
-trusted device. Release signing is pending.
+trusted device. Production signing requires the owner's keystore.
 
 1. Register `bitify-login://callback` in the Spotify developer dashboard.
 2. Enter the app's public client ID in Bitify and select **Connect Spotify**.
