@@ -1,0 +1,8 @@
+/logs/
+/build/
+*.apk
+*.exe
+*.jks
+*.keystore
+.env
+/android/local.properties
